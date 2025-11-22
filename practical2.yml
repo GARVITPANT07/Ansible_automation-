@@ -1,0 +1,32 @@
+---
+- name: Deploy and configure vsftpd server
+  hosts: ftpservers
+  become: true
+  vars:
+    ftp_root: /srv/ftp
+    anonymous_enable: NO
+    local_enable: YES
+    write_enable: YES
+  
+  tasks:
+    - name: Install vsftpd package
+      apt:
+        name: vsftpd
+        state: present
+        update_cache: yes
+    
+    - name: Deploy vsftpd configuration file
+      template:
+        src: templates/vsftpd.conf.j2
+        dest: /etc/vsftpd.conf
+        owner: root
+        group: root
+        mode: 0644
+      notify: Restart vsftpd
+  
+  handlers:
+    - name: Restart vsftpd
+      service:
+        name: vsftpd
+        state: restarted
+        enabled: yes
